@@ -1,0 +1,94 @@
+generator client {
+provider = "prisma-client-js"
+output = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url = "mysql://root:root@localhost:3306/RealEstateExplorerdb"
+
+}
+
+model Users {
+ID       Int        @id @default(autoincrement())
+name     String     @db.VarChar(255)
+email    String     @unique
+password String
+role     Role
+
+favorites Favorites[]
+questions Question[]
+answers   Answers[]
+properties Properties[] @relation("LandlordProperties")
+}
+
+model Properties {
+ID          Int      @id @default(autoincrement())
+title       String
+description String
+type        PropertyType
+price       Decimal  @db.Decimal(10,2)
+location    String
+latitude    Float
+longitude   Float
+landlord_ID Int
+availability Boolean
+
+landlord Users @relation("LandlordProperties", fields: [landlord_ID], references: [ID])
+images   Images[]
+favorites Favorites[]
+questions Question[]
+}
+
+model Images {
+ID         Int      @id @default(autoincrement())
+property_ID Int
+url        String
+
+property Properties @relation(fields: [property_ID], references: [ID])
+}
+
+model Favorites {
+ID         Int @id @default(autoincrement())
+user_ID    Int
+property_ID Int
+
+user     Users     @relation(fields: [user_ID], references: [ID])
+property Properties @relation(fields: [property_ID], references: [ID])
+}
+
+model Question {
+ID          Int      @id @default(autoincrement())
+user_ID     Int
+property_ID Int
+content     String
+time        DateTime @default(now())
+
+user     Users     @relation(fields: [user_ID], references: [ID])
+property Properties @relation(fields: [property_ID], references: [ID])
+answers  Answers[]
+}
+
+model Answers {
+ID          Int      @id @default(autoincrement())
+Question_id Int
+Landlord_id Int
+content     String
+time        DateTime @default(now())
+
+question Question @relation(fields: [Question_id], references: [ID])
+landlord Users    @relation(fields: [Landlord_id], references: [ID])
+}
+
+enum Role {
+USER
+LANDLORD
+ADMIN
+}
+
+enum PropertyType {
+HOUSE
+APARTMENT
+STUDIO
+OTHER
+}
