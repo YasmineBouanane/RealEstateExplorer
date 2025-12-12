@@ -1,25 +1,16 @@
-const express = require("express");
-//const { PrismaClient } = require("@prisma/client");  // this did not work
-const { PrismaClient } = require('./generated/prisma');
+const express = require("express")
+
 const app = express();
 
 app.use(express.json());
 
-const prisma = new PrismaClient();
+//All the routes
+const usersRouter = require('./routes/users');
 
-// CREATE USER
-app.post("/users", async (req, res) => {
-  try {
-    const { name, email, password, role } = req.body;
 
-    const user = await prisma.users.create({
-      data: { name, email, password, role },
-    });
+app.use('/users', usersRouter);
 
-    res.json(user);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+const PORT = process.env.PORT || 3001;
+console.log(`...Server is running on port ${PORT}`);
 
-app.listen(3000, () => console.log("Server running on port 3000"));
+app.listen(PORT);
